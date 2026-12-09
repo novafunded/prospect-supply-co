@@ -6,9 +6,7 @@ import {
   Geographies,
   Geography,
 } from "react-simple-maps";
-
-// Using a reliable GitHub raw CDN link for the TopoJSON
-const geoUrl = "https://raw.githubusercontent.com/deldersveld/topojson/master/countries/us-states/US-States-10m.json";
+import { US_MAP_DATA } from "../data/us-map";
 
 export default function USMap({ selectedStates, setSelectedStates }: { selectedStates: string[], setSelectedStates: (states: string[]) => void }) {
   const [hoveredState, setHoveredState] = useState<string | null>(null);
@@ -35,11 +33,11 @@ export default function USMap({ selectedStates, setSelectedStates }: { selectedS
       )}
 
       <ComposableMap projection="geoAlbersUsa" className="w-full h-full max-h-[500px]">
-        <Geographies geography={geoUrl}>
+        {/* CASTING THE DATA AS ANY FIXES THE TYPESCRIPT ERROR */}
+        <Geographies geography={US_MAP_DATA as any}>
           {({ geographies }) =>
             geographies.map((geo: any) => {
-              // This specific JSON uses 'NAME' instead of 'name'
-              const stateName = geo.properties.NAME || geo.properties.name;
+              const stateName = geo.properties.name;
               const isSelected = selectedStates.includes(stateName);
 
               return (
@@ -52,7 +50,7 @@ export default function USMap({ selectedStates, setSelectedStates }: { selectedS
                   style={{
                     "default": {
                       fill: isSelected ? "#3b82f6" : "#1f1f22", 
-                      stroke: "#3f3f46", // The border lines for the states
+                      stroke: "#3f3f46",
                       strokeWidth: 0.5,
                       outline: "none",
                       transition: "all 250ms",
