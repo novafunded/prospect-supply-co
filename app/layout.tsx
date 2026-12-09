@@ -33,6 +33,9 @@ export default function RootLayout({
             <a href="/scrape" className="block px-4 py-2.5 rounded-md hover:bg-zinc-800/50 hover:text-white text-zinc-400 font-medium transition-colors">
               Search Leads
             </a>
+            <a href="/leads" className="block px-4 py-2.5 rounded-md hover:bg-zinc-800/50 hover:text-white text-zinc-400 font-medium transition-colors">
+              My Leads
+            </a>
             <a href="/billing" className="block px-4 py-2.5 rounded-md hover:bg-zinc-800/50 hover:text-white text-zinc-400 font-medium transition-colors">
               Billing & Credits
             </a>

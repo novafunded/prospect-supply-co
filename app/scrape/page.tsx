@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function ScrapePage() {
+  const router = useRouter();
   const [selectedPackage, setSelectedPackage] = useState("sms");
   const [leadCount, setLeadCount] = useState(2000);
 
@@ -114,7 +116,10 @@ export default function ScrapePage() {
             </div>
           </div>
           
-          <button className="w-full mt-6 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition-colors">
+          <button 
+            onClick={() => router.push('/leads')}
+            className="w-full mt-6 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-4 rounded-lg transition-colors"
+          >
             Start Scrape &rarr;
           </button>
         </div>
