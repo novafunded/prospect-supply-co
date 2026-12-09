@@ -6,6 +6,7 @@ import "./globals.css";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppProvider, useApp } from "./context/AppContext";
+import PageTransition from "./components/PageTransition";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -25,7 +26,6 @@ export default function RootLayout({
   );
 }
 
-// We separate this so we can use the useApp() hook inside the sidebar
 function LayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { credits } = useApp();
@@ -41,7 +41,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <>
       {/* GLOBAL SIDEBAR */}
-      <aside className="w-64 border-r border-zinc-800 bg-[#0a0a0a] flex flex-col shrink-0">
+      <aside className="w-64 border-r border-zinc-800 bg-[#0a0a0a] flex flex-col shrink-0 z-20">
         <div className="h-16 flex items-center px-6 border-b border-zinc-800">
           <Link href="/" className="text-lg font-bold tracking-tight text-white hover:opacity-80 transition-opacity">
             Prospect <span className="text-blue-500">Supply Co</span>
@@ -67,7 +67,6 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        {/* DYNAMIC CREDITS DISPLAY */}
         <div className="p-4 border-t border-zinc-800">
           <div className="flex items-center justify-between mb-4 bg-zinc-900 border border-zinc-800 rounded-lg p-3">
             <span className="text-zinc-400 text-sm font-medium">Credits</span>
@@ -86,9 +85,11 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* MAIN CONTENT AREA */}
-      <main className="flex-1 overflow-y-auto relative">
-        {children}
+      {/* MAIN CONTENT AREA WITH ANIMATION */}
+      <main className="flex-1 overflow-y-auto relative bg-[#0a0a0a]">
+        <PageTransition>
+          {children}
+        </PageTransition>
       </main>
     </>
   );
