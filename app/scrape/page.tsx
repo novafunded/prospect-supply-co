@@ -4,17 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../context/AppContext";
 import { Toast } from "../components/Toast";
-import dynamic from "next/dynamic";
-
-// Dynamically import the map with SSR turned off to fix Next.js errors
-const USMap = dynamic(() => import("../components/USMap"), { 
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full min-h-[400px] flex items-center justify-center bg-[#0a0a0a] rounded-xl border border-zinc-800">
-      <p className="text-zinc-500 animate-pulse">Loading interactive map...</p>
-    </div>
-  )
-});
+import USMap from "../components/USMap";
 
 const NICHE_CATEGORIES = [
   "Roofing Contractor", "Plumber", "HVAC Contractor", "Electrician", 
