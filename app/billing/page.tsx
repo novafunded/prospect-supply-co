@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useApp } from "../context/AppContext";
 
 export default function BillingPage() {
-  // We are using an index to represent the slider steps: 0=500, 1=2k, 2=10k, 3=30k, 4=50k
+  const { credits, addCredits } = useApp() as any; // Using any temporarily if addCredits isn't strictly typed yet
   const [sliderValue, setSliderValue] = useState(1); 
+  const [isPurchasing, setIsPurchasing] = useState(false);
 
   const tiers = [
     { credits: 500, price: 19, rate: 0.038 },
@@ -16,20 +18,34 @@ export default function BillingPage() {
 
   const currentTier = tiers[sliderValue];
 
+  const handlePurchase = () => {
+    setIsPurchasing(true);
+    // Simulate Stripe checkout delay
+    setTimeout(() => {
+      if (addCredits) {
+        addCredits(currentTier.credits);
+      } else {
+        // Fallback if context wasn't updated perfectly
+        const current = Number(localStorage.getItem("prospect_credits")) || 0;
+        localStorage.setItem("prospect_credits", (current + currentTier.credits).toString());
+        window.location.reload(); // Force refresh to pick up new credits
+      }
+      setIsPurchasing(false);
+      alert(`Successfully added ${currentTier.credits} credits!`);
+    }, 1500);
+  };
+
   return (
     <div className="min-h-full bg-[#0a0a0a] text-zinc-300 p-8 font-sans">
       
-      {/* Header Area */}
       <div className="mb-10">
         <h1 className="text-4xl font-extrabold text-white tracking-tight">Choose your Supply!</h1>
       </div>
 
       <div className="max-w-5xl mx-auto space-y-8">
         
-        {/* Main Pricing Card */}
         <div className="bg-[#111111] border border-zinc-800 rounded-2xl overflow-hidden flex flex-col md:flex-row">
           
-          {/* Left Side: Slider & Info */}
           <div className="p-8 md:p-10 flex-1">
             <div className="flex items-end gap-3 mb-2">
               <span className="text-6xl font-bold text-white tracking-tighter">${currentTier.price}</span>
@@ -45,7 +61,6 @@ export default function BillingPage() {
               {currentTier.credits.toLocaleString()} credits every 30 days · ${currentTier.rate.toFixed(4)} per credit
             </p>
 
-            {/* The Slider */}
             <div className="mb-6 relative">
               <input 
                 type="range" 
@@ -55,7 +70,6 @@ export default function BillingPage() {
                 onChange={(e) => setSliderValue(Number(e.target.value))}
                 className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
               />
-              {/* Slider Markers */}
               <div className="flex justify-between text-xs text-zinc-500 mt-4 px-1 font-medium">
                 <span>500</span>
                 <span>2k</span>
@@ -65,7 +79,6 @@ export default function BillingPage() {
               </div>
             </div>
 
-            {/* Features List */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10 pt-8 border-t border-zinc-800/50">
               <div className="flex items-start gap-2">
                 <span className="text-blue-500 mt-0.5">●</span>
@@ -82,7 +95,6 @@ export default function BillingPage() {
             </div>
           </div>
 
-          {/* Right Side: Checkout Button */}
           <div className="bg-[#161616] border-l border-zinc-800 p-8 md:p-10 md:w-[380px] flex flex-col justify-center">
             <div className="flex bg-[#0a0a0a] p-1 rounded-lg mb-8 border border-zinc-800">
               <button className="flex-1 py-2 text-sm font-medium text-white bg-zinc-800 rounded shadow-sm">Monthly</button>
@@ -93,8 +105,26 @@ export default function BillingPage() {
               Each payment brings credits that last 30 days. <span className="text-zinc-300 font-medium">Anything unspent expires</span> - buy one time instead if your volume comes in bursts.
             </p>
 
-            <button className="w-full bg-blue-500 hover:bg-blue-400 text-white font-bold py-4 rounded-xl transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] hover:shadow-[0_0_30px_rgba(59,130,246,0.5)]">
-              Get My Credits &rarr;
+            <button 
+              onClick={handlePurchase}
+              disabled={isPurchasing}
+              className={`w-full font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 ${
+                isPurchasing 
+                  ? "bg-zinc-800 text-zinc-400"
+                  : "bg-blue-500 hover:bg-blue-400 text-white shadow-[0_0_20px_rgba(59,130,246,0.3)] hover:shadow-[0_0_30px_rgba(59,130,246,0.5)]"
+              }`}
+            >
+              {isPurchasing ? (
+                <>
+                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Processing...
+                </>
+              ) : (
+                "Get My Credits →"
+              )}
             </button>
             
             <div className="text-center mt-4">
@@ -105,7 +135,6 @@ export default function BillingPage() {
           </div>
         </div>
 
-        {/* Enterprise Card */}
         <div className="bg-[#111111] border border-zinc-800 rounded-2xl p-8 md:p-10">
           <p className="text-sm font-medium text-zinc-500 mb-1">Enterprise / Agencies</p>
           <h2 className="text-4xl font-bold text-white mb-4">Custom</h2>

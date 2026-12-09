@@ -5,6 +5,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 type AppContextType = {
   credits: number;
   deductCredits: (amount: number) => void;
+  addCredits: (amount: number) => void;
 };
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -13,7 +14,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [credits, setCredits] = useState(300);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Load credits from local storage on mount
   useEffect(() => {
     const savedCredits = localStorage.getItem("prospect_credits");
     if (savedCredits) {
@@ -22,7 +22,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsLoaded(true);
   }, []);
 
-  // Save credits to local storage whenever they change
   useEffect(() => {
     if (isLoaded) {
       localStorage.setItem("prospect_credits", credits.toString());
@@ -33,8 +32,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setCredits((prev) => Math.max(0, prev - amount));
   };
 
+  const addCredits = (amount: number) => {
+    setCredits((prev) => prev + amount);
+  };
+
   return (
-    <AppContext.Provider value={{ credits, deductCredits }}>
+    <AppContext.Provider value={{ credits, deductCredits, addCredits }}>
       {children}
     </AppContext.Provider>
   );
