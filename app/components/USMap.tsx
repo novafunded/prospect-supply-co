@@ -10,11 +10,11 @@ import { US_MAP_DATA } from "../data/us-map";
 
 export default function USMap({ selectedStates, setSelectedStates }: { selectedStates: string[], setSelectedStates: (states: string[]) => void }) {
   const [hoveredState, setHoveredState] = useState<string | null>(null);
-  const [isMounted, setIsMounted] = useState(false);
+  const [isClient, setIsClient] = useState(false);
 
-  // Only render the map after the component has mounted in the browser
   useEffect(() => {
-    setIsMounted(true);
+    // This ensures the map only renders on the client side
+    setIsClient(true);
   }, []);
 
   const toggleState = (stateName: string) => {
@@ -25,19 +25,11 @@ export default function USMap({ selectedStates, setSelectedStates }: { selectedS
     }
   };
 
-  // Placeholder while loading in the browser
-  if (!isMounted) {
-    return (
-      <div className="w-full h-full min-h-[400px] flex items-center justify-center bg-[#0a0a0a] rounded-xl border border-zinc-800">
-        <p className="text-zinc-500 animate-pulse">Loading map...</p>
-      </div>
-    );
-  }
+  if (!isClient) return <div className="w-full h-full min-h-[400px] bg-[#0a0a0a] rounded-xl border border-zinc-800"></div>;
 
   return (
     <div className="w-full h-full min-h-[400px] flex items-center justify-center relative bg-[#0a0a0a] rounded-xl border border-zinc-800 overflow-hidden">
       
-      {/* Map Tooltip */}
       {hoveredState && (
         <div className="absolute top-4 right-4 bg-zinc-900 border border-zinc-700 px-4 py-2 rounded-lg shadow-xl z-10 pointer-events-none">
           <p className="text-white font-bold">{hoveredState}</p>

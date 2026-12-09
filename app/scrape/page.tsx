@@ -6,7 +6,7 @@ import { useApp } from "../context/AppContext";
 import { Toast } from "../components/Toast";
 import dynamic from "next/dynamic";
 
-// Dynamically import the map with SSR turned off
+// Dynamically import the map with SSR turned off to fix Next.js errors
 const USMap = dynamic(() => import("../components/USMap"), { 
   ssr: false,
   loading: () => (
