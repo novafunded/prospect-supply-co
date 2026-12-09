@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
 
 type AppContextType = {
   credits: number;
@@ -10,8 +10,24 @@ type AppContextType = {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  // Starting with 300 credits like your screenshot
   const [credits, setCredits] = useState(300);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  // Load credits from local storage on mount
+  useEffect(() => {
+    const savedCredits = localStorage.getItem("prospect_credits");
+    if (savedCredits) {
+      setCredits(Number(savedCredits));
+    }
+    setIsLoaded(true);
+  }, []);
+
+  // Save credits to local storage whenever they change
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem("prospect_credits", credits.toString());
+    }
+  }, [credits, isLoaded]);
 
   const deductCredits = (amount: number) => {
     setCredits((prev) => Math.max(0, prev - amount));

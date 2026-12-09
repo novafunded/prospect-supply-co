@@ -29,6 +29,9 @@ export default function ScrapePage() {
 
     setIsScraping(true);
     
+    // Save the requested lead count to local storage so the Leads page knows how many to show
+    localStorage.setItem("scraped_lead_count", leadCount.toString());
+
     // Simulate a 2-second scraping process
     setTimeout(() => {
       deductCredits(totalPrice);
