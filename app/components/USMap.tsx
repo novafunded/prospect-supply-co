@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ComposableMap,
   Geographies,
@@ -10,6 +10,12 @@ import { US_MAP_DATA } from "../data/us-map";
 
 export default function USMap({ selectedStates, setSelectedStates }: { selectedStates: string[], setSelectedStates: (states: string[]) => void }) {
   const [hoveredState, setHoveredState] = useState<string | null>(null);
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Only render the map after the component has mounted in the browser
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const toggleState = (stateName: string) => {
     if (selectedStates.includes(stateName)) {
@@ -18,6 +24,15 @@ export default function USMap({ selectedStates, setSelectedStates }: { selectedS
       setSelectedStates([...selectedStates, stateName]);
     }
   };
+
+  // Placeholder while loading in the browser
+  if (!isMounted) {
+    return (
+      <div className="w-full h-full min-h-[400px] flex items-center justify-center bg-[#0a0a0a] rounded-xl border border-zinc-800">
+        <p className="text-zinc-500 animate-pulse">Loading map...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full h-full min-h-[400px] flex items-center justify-center relative bg-[#0a0a0a] rounded-xl border border-zinc-800 overflow-hidden">
@@ -33,7 +48,6 @@ export default function USMap({ selectedStates, setSelectedStates }: { selectedS
       )}
 
       <ComposableMap projection="geoAlbersUsa" className="w-full h-full max-h-[500px]">
-        {/* CASTING THE DATA AS ANY FIXES THE TYPESCRIPT ERROR */}
         <Geographies geography={US_MAP_DATA as any}>
           {({ geographies }) =>
             geographies.map((geo: any) => {

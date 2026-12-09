@@ -4,7 +4,17 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "../context/AppContext";
 import { Toast } from "../components/Toast";
-import USMap from "../components/USMap";
+import dynamic from "next/dynamic";
+
+// Dynamically import the map with SSR turned off
+const USMap = dynamic(() => import("../components/USMap"), { 
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full min-h-[400px] flex items-center justify-center bg-[#0a0a0a] rounded-xl border border-zinc-800">
+      <p className="text-zinc-500 animate-pulse">Loading interactive map...</p>
+    </div>
+  )
+});
 
 const NICHE_CATEGORIES = [
   "Roofing Contractor", "Plumber", "HVAC Contractor", "Electrician", 
@@ -73,7 +83,7 @@ export default function ScrapePage() {
     setIsScraping(true);
     localStorage.setItem("scraped_lead_count", leadCount.toString());
     localStorage.setItem("scraped_states", JSON.stringify(selectedStates));
-    localStorage.setItem("scraped_niches", JSON.stringify(selectedNiches)); // Saves niches for the next page
+    localStorage.setItem("scraped_niches", JSON.stringify(selectedNiches));
 
     setTimeout(() => {
       deductCredits(totalPrice);
