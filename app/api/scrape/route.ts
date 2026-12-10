@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { chromium as playwrightChromium } from "playwright-core";
 import chromium from "@sparticuz/chromium";
+import path from "path";
+import fs from "fs";
 
 export const maxDuration = 60;
 
@@ -17,10 +19,23 @@ export async function POST(request: Request) {
     const location = states[0];
     const maxResults = Math.min(leadCount, 10);
 
-    // Launch using the serverless-optimized Chromium
+    // Find the correct executable path for Chromium
+    let executablePath = "";
+    try {
+      const binPath = path.join(process.cwd(), "node_modules/@sparticuz/chromium/bin");
+      if (fs.existsSync(binPath)) {
+        executablePath = await chromium.executablePath(binPath);
+      } else {
+        executablePath = await chromium.executablePath();
+      }
+    } catch (e) {
+      console.error("Error resolving executable path:", e);
+      executablePath = await chromium.executablePath();
+    }
+
     const browser = await playwrightChromium.launch({
       args: chromium.args,
-      executablePath: await chromium.executablePath(),
+      executablePath,
       headless: true,
     });
 
