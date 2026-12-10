@@ -12,7 +12,7 @@
   "dependencies": {
     "@svg-maps/usa": "^2.0.0",
     "framer-motion": "^12.0.0",
-    "next": "15.0.0",
+    "next": "^15.5.1",
     "playwright": "^1.49.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -22,7 +22,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "15.0.0",
+    "eslint-config-next": "^15.5.1",
     "postcss": "^8",
     "tailwindcss": "^4.0.0",
     "typescript": "^5"
