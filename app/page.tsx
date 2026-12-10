@@ -1,14 +1,13 @@
 "use client";
 
 import React from "react";
-import { useApp } from "./context/AppContext";
+import { useApp } from "./layout"; // Changed import path!
 
 export default function Dashboard() {
   const { credits } = useApp();
 
   return (
     <div className="flex flex-col w-full h-full bg-[#0a0a0a] overflow-y-auto">
-      
       <header className="h-16 flex items-center px-8 border-b border-zinc-800 bg-[#0a0a0a] sticky top-0 z-10 shrink-0">
         <h1 className="text-xl font-semibold text-white font-outfit">Welcome back, Alex</h1>
         <div className="ml-auto bg-zinc-900 border border-zinc-800 px-4 py-1.5 rounded-full flex items-center gap-2">
@@ -19,8 +18,6 @@ export default function Dashboard() {
 
       <div className="p-8">
         <div className="max-w-6xl mx-auto space-y-6">
-          
-          {/* Hero Banner */}
           <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl p-10 flex flex-col items-center justify-center text-center shadow-[0_0_40px_rgba(59,130,246,0.2)] relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
               <div className="absolute -top-20 -left-20 w-64 h-64 rounded-full border-[20px] border-white"></div>
@@ -43,9 +40,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
             <div className="bg-[#111111] border border-zinc-800 rounded-xl p-6 shadow-sm">
               <div className="flex justify-between items-center mb-6">
                 <h3 className="text-lg font-semibold text-white font-outfit">Your numbers</h3>
@@ -109,7 +104,6 @@ export default function Dashboard() {
                 <p className="text-sm text-zinc-600">Your scraped lists will appear here.</p>
               </div>
             </div>
-
           </div>
         </div>
       </div>

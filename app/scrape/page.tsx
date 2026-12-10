@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useApp } from "../context/AppContext";
+import { useApp } from "../layout"; // Changed import path!
 import { Toast } from "../components/Toast";
 import USMap from "../components/USMap";
 
@@ -24,7 +24,7 @@ export default function ScrapePage() {
   const [selectedStates, setSelectedStates] = useState<string[]>([]);
 
   const [selectedPackage, setSelectedPackage] = useState("sms");
-  const [leadCount, setLeadCount] = useState(2000);
+  const [leadCount, setLeadCount] = useState(5); 
   const [isScraping, setIsScraping] = useState(false);
 
   const [toastVisible, setToastVisible] = useState(false);
@@ -53,7 +53,7 @@ export default function ScrapePage() {
     setSelectedNiches(selectedNiches.filter((_, index) => index !== indexToRemove));
   };
 
-  const handleScrape = () => {
+  const handleScrape = async () => {
     if (selectedNiches.length === 0) {
       setToastMessage("Please select at least one business category.");
       setToastVisible(true);
@@ -71,14 +71,35 @@ export default function ScrapePage() {
     }
 
     setIsScraping(true);
-    localStorage.setItem("scraped_lead_count", leadCount.toString());
-    localStorage.setItem("scraped_states", JSON.stringify(selectedStates));
-    localStorage.setItem("scraped_niches", JSON.stringify(selectedNiches));
 
-    setTimeout(() => {
+    try {
+      const response = await fetch("/api/scrape", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          niches: selectedNiches,
+          states: selectedStates,
+          leadCount: leadCount
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to scrape");
+      }
+
+      localStorage.setItem("scraped_leads", JSON.stringify(data.leads));
+      localStorage.setItem("scraped_states", JSON.stringify(selectedStates));
+      
       deductCredits(totalPrice);
       router.push("/leads");
-    }, 2000);
+
+    } catch (error: any) {
+      setToastMessage(error.message || "Something went wrong. Google may have blocked the request.");
+      setToastVisible(true);
+      setIsScraping(false);
+    }
   };
 
   return (
@@ -190,7 +211,7 @@ export default function ScrapePage() {
             </div>
             
             <div className="flex gap-2 mb-4">
-              {[2000, 5000, 10000].map((num) => (
+              {[5, 10, 20].map((num) => (
                 <button 
                   key={num}
                   onClick={() => setLeadCount(num)}
@@ -200,7 +221,7 @@ export default function ScrapePage() {
                       : 'bg-transparent border-zinc-800 text-zinc-400 hover:bg-zinc-800'
                   }`}
                 >
-                  {num === 2000 ? '2k' : num === 5000 ? '5k' : '10k'}
+                  {num}
                 </button>
               ))}
               <div className="flex-[2] flex items-center bg-[#1a1a1a] border border-zinc-700 rounded-lg px-4 focus-within:border-blue-500 transition-colors">
@@ -240,7 +261,7 @@ export default function ScrapePage() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Scraping...
+                  Scraping Live Data...
                 </>
               ) : (
                 `Checkout & Scrape →`
