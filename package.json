@@ -6,14 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "postinstall": "npx playwright install chromium && npx playwright install-deps chromium"
+    "lint": "eslint"
   },
   "dependencies": {
+    "@sparticuz/chromium": "^131.0.1",
     "@svg-maps/usa": "^2.0.0",
     "framer-motion": "^12.0.0",
     "next": "^15.5.1",
-    "playwright": "^1.49.0",
+    "playwright-core": "^1.49.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

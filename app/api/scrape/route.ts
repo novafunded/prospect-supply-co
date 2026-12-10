@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-// @ts-ignore
-import { chromium } from "playwright";
+import { chromium as playwrightChromium } from "playwright-core";
+import chromium from "@sparticuz/chromium";
 
-export const maxDuration = 60; 
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
@@ -15,11 +15,15 @@ export async function POST(request: Request) {
 
     const niche = niches[0];
     const location = states[0];
-    const maxResults = Math.min(leadCount, 10); 
+    const maxResults = Math.min(leadCount, 10);
 
-    console.log(`Starting scrape for ${niche} in ${location}...`);
+    // Launch using the serverless-optimized Chromium
+    const browser = await playwrightChromium.launch({
+      args: chromium.args,
+      executablePath: await chromium.executablePath(),
+      headless: true,
+    });
 
-    const browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({
       userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
     });
@@ -46,25 +50,20 @@ export async function POST(request: Request) {
         await page.waitForTimeout(1000);
 
         const leadData = await page.evaluate(() => {
-          // 1. Get Name (Cast as HTMLElement)
           const nameEl = document.querySelector('h1.DUwDvf') as HTMLElement | null;
           const name = nameEl?.innerText || "Unknown Business";
           
-          // 2. Get Phone (Cast as HTMLElement)
           const phoneEl = document.querySelector('button[data-item-id^="phone:tel:"]') as HTMLElement | null;
           let phone = phoneEl ? phoneEl.innerText : "No Phone";
           phone = phone.replace(/[\uE000-\uF8FF]/g, "").replace(/\n/g, " ").trim(); 
 
-          // 3. Get Website (Cast as HTMLAnchorElement)
           const websiteEl = document.querySelector('a[data-item-id="authority"]') as HTMLAnchorElement | null;
           const website = websiteEl ? websiteEl.href : "No Website";
 
-          // 4. Get Address (Cast as HTMLElement)
           const addressEl = document.querySelector('button[data-item-id="address"]') as HTMLElement | null;
           let address = addressEl ? addressEl.innerText : "Unknown";
           address = address.replace(/[\uE000-\uF8FF]/g, "").replace(/Address:\s*/i, "").replace(/\n/g, " ").trim();
 
-          // 5. Get Rating
           const ratingEl = document.querySelector('div.F7nice span[aria-hidden="true"]') as HTMLElement | null;
           const rating = ratingEl ? ratingEl.innerText : "N/A";
 
