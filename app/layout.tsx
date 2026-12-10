@@ -8,7 +8,6 @@ import { usePathname } from "next/navigation";
 import { AppProvider, useApp } from "./context/AppContext";
 import PageTransition from "./components/PageTransition";
 
-// We add Outfit for a premium, geometric look on headers
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
 
@@ -37,12 +36,11 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
     { name: "Search Leads", href: "/scrape" },
     { name: "My Leads", href: "/leads" },
     { name: "Billing & Credits", href: "/billing" },
-    { name: "Whitelabel Settings", href: "/settings" },
+    { name: "Account Settings", href: "/settings" }, // Changed from Whitelabel
   ];
 
   return (
     <>
-      {/* GLOBAL SIDEBAR */}
       <aside className="w-64 border-r border-zinc-800 bg-[#0a0a0a] flex flex-col shrink-0 z-20">
         <div className="h-16 flex items-center px-6 border-b border-zinc-800">
           <Link href="/" className="text-xl font-bold tracking-tight text-white hover:opacity-80 transition-opacity font-outfit">
@@ -87,8 +85,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* MAIN CONTENT AREA WITH ANIMATION */}
-      <main className="flex-1 overflow-y-auto relative bg-[#0a0a0a]">
+      <main className="flex-1 overflow-hidden relative bg-[#0a0a0a]">
         <PageTransition>
           {children}
         </PageTransition>
